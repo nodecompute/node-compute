@@ -11,3 +11,4 @@ public/wallet.js
 *.key
 *.jsonl
 .DS_Store
+.native/

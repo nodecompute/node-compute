@@ -8,7 +8,7 @@ Node² Compute is a workspace for exploring parallel updates to Solana account b
 
 ## Try it locally
 
-Use Node.js 24, npm, and a 64-bit C++ compiler. On macOS install Xcode Command Line Tools. On Linux install g++ and OpenSSL 3 (on Ubuntu, `sudo apt install build-essential libssl-dev`). The pinned C++ headers are included.
+Use Node.js 24, npm, and a 64-bit C++ compiler. On macOS install Xcode Command Line Tools. On Linux install g++ and OpenSSL 3 (on Ubuntu, `sudo apt install build-essential libssl-dev`). Install curl and tar. The first build downloads pinned PAM, CPAM and Parlay archives from GitHub. [The bootstrap script](scripts/headers.mjs) checks each SHA-256 digest before extracting headers. Subsequent builds reuse verified archives in .native/. Delete this directory to refresh the cache.
 
 ```sh
 git clone https://github.com/nodecompute/node2-compute.git
@@ -87,4 +87,4 @@ Keep the Ed25519 PEM private. Compare the worker public key over a separate trus
 
 ## Development
 
-See [contributing](CONTRIBUTING.md) for the test workflow and [security](SECURITY.md) for private reporting. Original code is MIT licensed. The vendored headers retain their upstream licenses and the font notices ship in [public](public/).
+See [contributing](CONTRIBUTING.md) for the test workflow and [security](SECURITY.md) for private reporting. Original code is MIT licensed. The native dependencies retain their upstream licenses and the font notices ship in [public](public/).
