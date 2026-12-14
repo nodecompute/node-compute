@@ -1,0 +1,13 @@
+node_modules/
+data/
+engine
+engine.new
+public/workspace.js
+public/wallet.js
+.env*
+.vercel/
+*.log
+*.pem
+*.key
+*.jsonl
+.DS_Store
