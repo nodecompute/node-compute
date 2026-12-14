@@ -495,6 +495,7 @@ async function action(p) {
   throw Error("Unknown action");
 }
 
+if(p.action==="fly")return fly(p,rpc);
 if(p.action==="holders")return holders(p,rpc);
 if(!history.length)await bench(1024,4)
 // Initialize only untouched workspaces. Never import a developer's saved addresses.
@@ -522,9 +523,8 @@ export default async function handler(req,res){
  need(req.method==="POST"&&req.headers["content-type"]?.startsWith("application/json")&&(!req.headers.origin||req.headers.origin==="https://"+req.headers.host),"Invalid request")
  const p=req.body
  need(JSON.stringify(p).length<350000)
- if(p.action==='fly')return res.json(await fly(p,rpc))
  const cookie=req.headers.cookie?.match(/(?:^|; *)__Host-n2=([a-f0-9]{64})(?:;|$)/)?.[1]
- if(p.action==="holders")return res.json(await workspace(p,{history:[],files:{}}))
+ if(p.action==="holders"||p.action==="fly")return res.json(await workspace(p,{history:[],files:{}}))
  if(!cookie&&['slot','profile','scale'].includes(p.action))return res.json(await workspace(p,{history:[{}],files:{}}))
  const sid=cookie||randomBytes(32).toString('hex')
  const prefix='states/'+createHash('sha256').update(sid).digest('hex')+'/'

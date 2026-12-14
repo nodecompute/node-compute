@@ -149,3 +149,11 @@ test("stake capacity requires authenticated recipient and a backed, active, immu
   v.writeBigUInt64LE(0n, 64);
   await assert.rejects(position(rpc, escrow));
 });
+
+test("Vercel routes previews through the workspace without a saved session", async () => {
+  const { default: handler } = await import("../api/index.mjs");
+  let result;
+  await handler({method:"POST",headers:{"content-type":"application/json"},body:{action:"fly",mode:"preview",rows}},
+    {setHeader(){},json(v){result=v},status(){return this}});
+  assert.deepEqual(result,batch(rows));
+});
