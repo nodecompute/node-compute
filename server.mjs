@@ -1,3 +1,4 @@
+import { checkReceipt } from "./receipt.mjs";
 import { replay, accept } from "./public/verifier.mjs";
 import http from "node:http";
 import fs from "node:fs";
@@ -482,15 +483,7 @@ async function action(p) {
       commitment: "finalized",
       maxSupportedTransactionVersion: 1,
     });
-    if (!tx) return { pending: true };
-    need(tx.meta && tx.meta.err === null, "Failed transaction");
-    const msg = tx.transaction.message;
-    const match = msg.instructions.some(
-      (i) =>
-        msg.accountKeys[i.programIdIndex] === memo &&
-        Buffer.from(bs58.decode(i.data)).toString() === expectedMemo,
-    );
-    return { match, slot: tx.slot, payer: msg.accountKeys[0] };
+    return checkReceipt(tx, expectedMemo, p.sig);
   }
   throw Error("Unknown action");
 }

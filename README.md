@@ -29,6 +29,8 @@ For a 64-leaf tree, a single account proof includes six sibling hashes. It prove
 
 ## Architecture
 
+The [receipt checker](receipt.mjs) accepts the exact Node² single-instruction format. A wallet that inserts extra instructions can produce a valid Solana transaction outside this format. Inspect the signature before retrying. The [receipt tests](test/receipt.test.mjs) use synthetic RPC responses. The [engine tests](test/engine.test.mjs) execute the compiled binary and independently reconstruct every proof path in a 64-account fixture.
+
 | Component | Responsibility |
 | --- | --- |
 | [Native engine](engine.cpp) | Schedule disjoint writes, update two persistent maps, and hash the ordered state |
