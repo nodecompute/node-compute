@@ -1,3 +1,5 @@
+import {createHash} from "node:crypto";
+const sha = input => createHash("sha256").update(input).digest();
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -43,3 +45,26 @@ for (const row of [[0,1,11],[0,0,1],[0,4,1],[0,1,0]]) {
     assert.equal(p.stdout, "");
   });
 }
+
+test("two spends against the same balance cannot both consume it", () => {
+  const p = run([[0,1,7],[0,2,7]]);
+  assert.ok(p.status > 0);
+  assert.equal(p.stdout, "");
+});
+test("all six sibling hashes reproduce a 64-account commitment", () => {
+  const accounts = Array.from({length:64}, (_,i) => "key"+i+" "+i);
+  const p = spawnSync("./engine", [], {
+    input: ["64 0 0 1", ...accounts].join("\n")+"\n", encoding:"utf8"
+  });
+  assert.equal(p.status,0,p.stderr);
+  const {hashes} = JSON.parse(p.stdout);
+  for (let i=0; i<64; i++) {
+    let node = sha(Buffer.from("BIFOLD/1|key"+i+"|"+i));
+    for (let j=64+i; j>1; j>>=1) {
+      const sibling = Buffer.from(hashes[j^1],"hex");
+      const pair = j%2 ? [sibling,node] : [node,sibling];
+      node = sha(Buffer.concat([Buffer.from([1]),...pair]));
+    }
+    assert.equal(node.toString("hex"), hashes[1]);
+  }
+});
