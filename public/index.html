@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Node² Compute · Parallel state engine</title
+  ><link rel="stylesheet" href="design.css" />
+  <link rel="stylesheet" href="landing.css" />
+  <link rel="icon" type="image/svg+xml" href="/radix-tab.svg" />
+  <body class="front">
+    <script>
+      if (
+        [
+          "#explorer",
+          "#bench",
+          "#history",
+          "#compare",
+          "#planner",
+          "#audit",
+          "#trace",
+          "#scaleLab",
+          "#profile",
+          "#network",
+          "#rollup",
+        ].includes(location.hash)
+      )
+        document.body.className = "";
+    </script>
+    <div id="landing">
+      <div class="notice">
+        Parallel benchmarks are available.
+        <a href="#scaleLab">Open Scaling Lab</a>
+      </div>
+      <div class="mast">
+        <a href="#home" class="logo"
+          ><img src="/node2.svg" alt="" width="29" height="29" />Node²
+          Compute</a
+        >
+        <div class="links">
+          <button id="toolJump">Features <span>⌄</span></button
+          ><button id="explain">How it works</button
+          ><a href="#history">Snapshots</a><a href="#bench">Benchmarks</a>
+        </div>
+        <a href="https://x.com/nodecompute" target="_blank" rel="noopener noreferrer" aria-label="Node² Compute on X" style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:36px;margin-left:clamp(0px,calc(5vw - 20px),20px)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.1 8.1L23.2 22h-6.5l-5.1-7.3L5.2 22H2l8.1-9.3L2.2 2h6.7l4.6 6.4L18.9 2ZM17.8 20h1.8L7.9 3.9H6Z"/></svg></a>
+        <a href="#explorer" class="enter">Open workspace</a>
+      </div>
+      <div class="wrap">
+        <div class="pitch">
+          <a class="pill" href="#planner">Execution planner <span>→</span></a>
+          <h1>Parallel computation<br />with a verifiable root</h1>
+          <p>
+            Run transfers in parallel, follow each account through time, and
+            publish a Merkle root on Solana.
+          </p>
+          <a class="launch" href="#explorer">Explore workspace</a>
+          <small>Run locally · No wallet needed to explore</small>
+          <div class="symbols" aria-hidden="true">
+            <i data-icon="tree"></i><i data-icon="layers"></i
+            ><i data-icon="blocks"></i><i data-icon="fork"></i
+            ><i data-icon="stack"></i><i data-icon="shield"></i>
+          </div>
+        </div>
+        <a id="preview" href="#explorer" aria-label="Open the state explorer"
+          ><div id="screen"></div
+        ></a>
+        <div class="hero">
+          <div>
+            <h2>Many paths, one root</h2>
+            <p>
+              Each pair of hashes becomes one parent. Watch 64 leaves converge
+              into a single commitment over six rounds.
+            </p>
+            <a href="#audit">Verify a proof →</a>
+          </div>
+          <div class="machine">
+            <canvas
+              id="circuit"
+              role="img"
+              aria-label="Animated binary tree reducing 64 inputs to one Merkle root"
+            ></canvas>
+            <div class="timeline">
+              <button id="pause" aria-label="Pause animation">Ⅱ</button
+              ><span id="phase"></span
+              ><input
+                type="range"
+                id="scrub"
+                aria-label="Execution illustration progress"
+                min="0"
+                max="1000"
+                value="0"
+              /><span>DEMO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tape">
+        <div class="wrap" id="figures">Loading local measurements…</div>
+      </div>
+      <div class="wrap directory">
+        <h2>Workspace tools</h2>
+        <div class="toolgroup" data-extra>
+          <h3>Protocol labs</h3>
+          <div>
+            <a href="#profile"
+              ><strong>Profiler</strong
+              ><span>Inspect account conflicts on Solana.</span
+              ></a
+            ><a href="#network"
+              ><strong>Verifiers</strong
+              ><span>Check signed replay results.</span
+              ></a
+            ><a href="#rollup"
+              ><strong>Rollup lab</strong
+              ><span>Rebuild a local batch from its parent state.</span
+              ></a
+            ><!--labs-->
+          </div>
+        </div>
+        <div class="toolgroup">
+          <h3><span>01</span>Execution</h3>
+          <div>
+            <a href="#planner"
+              ><strong>Execution planner</strong
+              ><span
+                >See which transfers can run together and which must wait.</span
+              ></a
+            ><a href="#scaleLab"
+              ><strong>Scaling lab</strong
+              ><span>Run the same batch with 1, 2, 4 and 8 workers.</span
+              ></a
+            ><a href="#bench"
+              ><strong>Benchmarks</strong
+              ><span>Compare PAM and CPAM write times across saved runs.</span
+              ></a>
+          </div>
+        </div>
+        <div class="toolgroup">
+          <h3><span>02</span>State</h3>
+          <div>
+            <a href="#history"
+              ><strong>Snapshots</strong
+              ><span>Rebuild the tree from a saved set of balances.</span
+              ></a
+            ><a href="#trace"
+              ><strong>Key history</strong
+              ><span
+                >Follow one account across snapshots, even if its rank
+                changes.</span
+              ></a
+            ><a href="#compare"
+              ><strong>Balance changes</strong
+              ><span
+                >Find added, removed and changed keys. Export the
+                differences.</span
+              ></a>
+          </div>
+        </div>
+        <div class="toolgroup">
+          <h3><span>03</span>Verification</h3>
+          <div>
+            <a href="#explorer"
+              ><strong>Tree explorer</strong
+              ><span
+                >Inspect a branch or publish the snapshot root on Solana.</span
+              ></a
+            ><a href="#audit"
+              ><strong>Proof verifier</strong
+              ><span
+                >Check a proof file against a root you trust, in your
+                browser.</span
+              ></a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <a href="#home" class="logo"
+        ><img src="/node2.svg" alt="" width="35" height="35" />Node² Compute</a
+      >
+      <div class="label">Workspace</div>
+      <nav>
+        <a href="#explorer"><i data-icon="tree"></i>Explorer</a
+        ><a href="#history"
+          ><i data-icon="layers"></i>Snapshots<span id="total"></span></a
+        ><a href="#bench"><i data-icon="chart"></i>Benchmarks</a>
+        <a href="#compare"><i data-icon="stack"></i>Compare</a
+        ><a href="#planner"><i data-icon="fork"></i>Planner</a
+        ><a href="#audit"><i data-icon="shield"></i>Verify proof</a>
+        <a href="#trace"><i data-icon="search"></i>Key history</a
+        ><a href="#scaleLab"><i data-icon="timer"></i>Scaling lab</a>
+        <a href="#profile"><i data-icon="blocks"></i>Profiler</a
+        ><a href="#network"><i data-icon="shield"></i>Verifiers</a
+        ><a href="#rollup"><i data-icon="layers"></i>Rollup lab</a>
+      </nav>
+      <div class="asidebottom">
+        <div id="art"></div>
+        <button id="about">
+          <i data-icon="book"></i>How it works
+        </button>
+        <a href="https://x.com/nodecompute" target="_blank" rel="noopener noreferrer" aria-label="Node² Compute on X" style="display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:36px;margin-left:clamp(0px,calc(5vw - 20px),20px)"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-7.1 8.1L23.2 22h-6.5l-5.1-7.3L5.2 22H2l8.1-9.3L2.2 2h6.7l4.6 6.4L18.9 2ZM17.8 20h1.8L7.9 3.9H6Z"/></svg></a>
+        <div class="build">ENGINE &nbsp; / &nbsp; PAM + CPAM</div>
+      </div>
+    </aside>
+    <header>
+      <button id="finder" aria-label="Find a tool">
+        <i data-icon="search"></i>Find a tool <kbd>⌘ K</kbd>
+      </button>
+      <div class="crumb">
+        <i data-icon="box"></i>Workspace <span>/</span> <b id="path"></b>
+      </div>
+      <span id="net" class="off">Connecting</span
+      ><button id="wallet">Connect wallet</button>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <h1 id="title">State explorer</h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="actions">
+          <button id="import"><i data-icon="camera"></i>Capture accounts</button
+          ><button id="run" class="primary">
+            <i data-icon="play"></i>Run batch
+          </button>
+        </div>
+      </div>
+      <div id="message" role="status">Loading snapshot…</div>
+      <div id="explorer" hidden>
+        <div id="metrics"></div>
+        <div class="layout">
+          <section class="tree">
+            <div class="bar">
+              <i data-icon="tree"></i>
+              <h2>Binary state tree</h2>
+              <span id="badge"></span
+              ><button id="play"><i data-icon="replay"></i>Replay</button>
+            </div>
+            <div id="scene">
+              <svg id="graph" viewBox="0 0 960 440"></svg>
+              <div class="toolset">
+                <button id="minus" title="Zoom out">
+                  <i data-icon="minus"></i></button
+                ><span id="scale">100%</span
+                ><button id="plus" title="Zoom in">
+                  <i data-icon="plus"></i></button
+                ><button id="fit" title="Fit tree">
+                  <i data-icon="fit"></i>
+                </button>
+              </div>
+              <div class="ancestors">
+                <button id="up" title="Parent node">
+                  <i data-icon="up"></i></button
+                ><button id="home" title="Root">
+                  <i data-icon="home"></i>
+                </button>
+              </div>
+            </div>
+            <div class="legend">
+              <span>Selected path</span><span>Branch</span
+              ><span id="depth"></span>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="bar">
+              <i data-icon="inspect"></i>
+              <h2>Node inspector</h2>
+              <button id="search" title="Find key">
+                <i data-icon="search"></i>
+              </button>
+            </div>
+            <div id="details"></div>
+          </section>
+        </div>
+        <section class="strip">
+          <div class="bar">
+            <i data-icon="shield"></i>
+            <h2>State commitment</h2>
+            <small>SHA-256</small
+            ><button id="export"><i data-icon="download"></i>Export</button>
+          </div>
+          <div class="commitment">
+            <code id="root"></code><button id="copy">Copy</button
+            ><button id="verify">Verify on Solana</button
+            ><button id="publish" class="black">Publish root</button>
+          </div>
+        </section>
+        <section id="workers"></section>
+      </div>
+      <div id="history" hidden></div>
+      <div id="bench" hidden></div>
+      <div class="mobile"><button id="help">How it works</button></div>
+      <div hidden id="compare"></div>
+      <div hidden id="planner"></div>
+      <div hidden id="trace"></div>
+      <div hidden id="scaleLab"></div>
+      <div hidden id="audit"></div>
+      <div hidden id="profile"></div>
+      <div hidden id="network"></div>
+      <div hidden id="rollup"></div>
+    </main>
+    <dialog>
+      <div class="bar">
+        <h2 id="modalTitle"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="form"></div>
+    </dialog>
+    <script src="wallet.js"></script>
+    <script type="module" src="workspace.js"></script>
+  </body>
+</html>
