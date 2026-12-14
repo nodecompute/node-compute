@@ -11,8 +11,8 @@ Node² Compute is a workspace for exploring parallel updates to Solana account b
 Use Node.js 24, npm, and a 64-bit C++ compiler. On macOS install Xcode Command Line Tools. On Linux install g++ and OpenSSL 3 (on Ubuntu, `sudo apt install build-essential libssl-dev`). Install curl and tar. The first build downloads pinned PAM, CPAM and Parlay archives from GitHub. [The bootstrap script](scripts/headers.mjs) checks each SHA-256 digest before extracting headers. Subsequent builds reuse verified archives in .native/. Delete this directory to refresh the cache.
 
 ```sh
-git clone https://github.com/nodecompute/node2-compute.git
-cd node2-compute
+git clone https://github.com/nodecompute/node-compute.git
+cd node-compute
 npm ci
 npm run build
 npm test
