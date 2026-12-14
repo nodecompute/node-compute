@@ -1,0 +1,90 @@
+# Node² Compute
+
+[Open the explorer](https://nodecompute.online/#explorer) · [Run a batch](https://nodecompute.online/#planner) · [Verify a proof](https://nodecompute.online/#audit) · [MIT license](LICENSE)
+
+Node² Compute is a workspace for exploring parallel updates to Solana account balances. Capture a set of public balances, simulate transfers, and check the resulting Merkle root with an independent serial replay.
+
+![Binary tree in the local state explorer, showing a benchmark snapshot and a selected branch](docs/explorer.png)
+
+## Try it locally
+
+Use Node.js 24, npm, and a 64-bit C++ compiler. On macOS install Xcode Command Line Tools. On Linux install g++ and OpenSSL 3 (on Ubuntu, `sudo apt install build-essential libssl-dev`). The pinned C++ headers are included.
+
+```sh
+git clone https://github.com/nodecompute/node2-compute.git
+cd node2-compute
+npm ci
+npm run build
+npm test
+npm start
+```
+
+Open [localhost](http://127.0.0.1:8916/#explorer). A new local workspace starts with a synthetic benchmark. No wallet or RPC key is needed for this example.
+
+1. Select the root, choose **Inspect first leaf**, and verify its Merkle proof.
+2. Download the JSON. Open the proof verifier and check the file against the saved snapshot root.
+3. Change the decimal balance in a copy of the file. Keep the original root. Verification should fail.
+
+For a 64-leaf tree, a single account proof includes six sibling hashes. It proves membership relative to the supplied root. The source of that root still matters.
+
+## Architecture
+
+| Component | Responsibility |
+| --- | --- |
+| [Native engine](engine.cpp) | Schedule disjoint writes, update two persistent maps, and hash the ordered state |
+| [Local server](server.mjs) | Read RPC data, launch the engine and save compressed archives under data/ |
+| [Hosted API](api/index.mjs) | Store session-scoped snapshots in a private Vercel Blob store |
+| [Workspace](ui.js) | Inspect trees, compare snapshots, plan batches and verify proof paths |
+| [Independent verifier](public/verifier.mjs) | Replay transfers in order and sign a result locally |
+| [Wallet adapter](wallet.js) and [memo encoder](memo.mjs) | Request wallet approval to publish a commitment |
+
+## Configuration and deployment
+
+Set `PORT` to change the local port. Optionally set `SOLANA_RPC` on the server. Public RPC fallback endpoints can receive account queries. Keep RPC credentials out of browser bundles and source control.
+
+For Vercel, import the repository root, select Node 24 and connect a **private** Blob store. Vercel supplies `BLOB_READ_WRITE_TOKEN`. The build compiles the native engine and browser bundles. The hosted workspace uses a secure session cookie. Clearing it can disconnect you from saved data. Configure rate limits and a retention policy before accepting untrusted traffic.
+
+## Explorer
+
+Capture a finalized Solana account set or bring your own public addresses. A snapshot contains native lamport balances for the exact set, ordered by public key string. It excludes token accounts' SPL balances, program data and every other part of blockchain state. The default account selection uses upcoming leader identities. Solana RPC is trusted for the reads. Recapture reuses those same addresses.
+
+Use **Run batch** for generated disjoint transfers or **Use custom transfers** to fork the selected state. Each line specifies source rank, destination rank and positive integer amount. An input like the following runs the first two transfers concurrently when workers are available, followed by the dependent third transfer.
+
+    0,1,5
+    2,3,8
+    1,2,3
+
+Local forks never submit transfers. Dependencies preserve the order of operations on each account. The entire batch fails on insufficient funds. The C++ engine updates a persistent PAM map and a separate differential CPAM map indexed by numeric rank, checking every resulting balance and each prior version. ParlayLib schedules disjoint writes, value comparisons and hash reductions. A local gzip archive stores the resulting ordered keys and balances plus custom transfer inputs. Opening an older snapshot rebuilds both maps and checks the hash root. The history panel lists the latest 100 runs.
+
+## Commitments
+
+The displayed tree is a canonical binary Merkle tree independent of physical map layout. Each leaf is SHA-256 of the UTF-8 string BIFOLD/1|key|value with decimal integer values. Parent hashes cover one byte 0x01 followed by the ordered raw 32-byte left and right hashes. A branch proof checks inclusion of a subtree digest. A leaf proof also binds a key and value.
+
+Wallet approval publishes a single SPL Memo containing BIFOLD/1, kind, slot (or dash), entry count and hex root separated by spaces. A finalized transaction with a matching memo proves publication only. Anyone can copy a memo. Check the payer identity separately. The system makes no claim of validator consensus over local computation. No custom on-chain program is deployed.
+
+## Measurements
+
+The Benchmarks view reports per-run write time in milliseconds on identical writes, with PAM first and CPAM second. Index estimates exclude allocator overhead, external key strings, hash arrays and archives. Check + hash includes cross-checking entries and constructing the Merkle tree. Worker bars count scheduled transfers, not CPU utilization. Replay shows the dependency order rather than a recorded thread trace.
+
+## Upstream revisions
+
+- https://github.com/cmuparlay/PAM/tree/3574543ad84c34acb22edbeecb9d11a97a5eb87d
+- https://github.com/ParAlg/CPAM/tree/049ad573ef5844a7f4e59c92111749df1da7b6ba
+- https://github.com/cmuparlay/parlaylib/tree/51017699dcc421f80479cdb238d3092233ad0d26
+
+The engine uses CommonCrypto on macOS and OpenSSL 3 on Linux. Font notices are in public/. Keep data/ private unless you intend to share all captured addresses.
+
+## Protocol labs
+Profiler imports finalized mainnet signatures and schedules declared read/write sets in input order. The step ratio assumes equal costs and unlimited workers. It does not predict latency.
+
+Planner creates local forks. Rollup lab serially replays a fork against its parent. NODE2/1 commits to SHA-256 of the compact JSON array ["NODE2/1",parentRoot,orderedTransfers,resultRoot]. The Solana memo is a publication receipt only. There is no bridge, custody, validity proof or on-chain settlement.
+
+Export the batch and verifier.mjs from Verifiers. On another machine with Node 22+, inspect the verifier and run:
+
+    node verifier.mjs node2-compute-batch.json worker.pem > vote.json
+
+Keep the Ed25519 PEM private. Compare the worker public key over a separate trusted channel. Import vote.json on the original host. Votes are local, unauthenticated as to operator identity, and never authorize spending. No incentives or stake are implemented.
+
+## Development
+
+See [contributing](CONTRIBUTING.md) for the test workflow and [security](SECURITY.md) for private reporting. Original code is MIT licensed. The vendored headers retain their upstream licenses and the font notices ship in [public](public/).
