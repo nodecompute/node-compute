@@ -1,12 +1,6 @@
 import { getWallets } from "@wallet-standard/app";
-import { Buffer } from "buffer";
 import bs58 from "bs58";
-window.Buffer = Buffer;
-const {
-  Transaction,
-  PublicKey,
-  TransactionInstruction,
-} = require("@solana/web3.js");
+import { unsignedMemo } from "./memo.mjs";
 let selected, account, off;
 const wallets = () =>
   getWallets()
@@ -54,27 +48,12 @@ window.sol = {
       !selected.accounts.some((x) => x.address === expected)
     )
       throw Error("Please reconnect your wallet.");
-    const key = new PublicKey(expected);
-    const tx = new Transaction({
-      feePayer: key,
-      recentBlockhash: data.blockhash,
-    });
-    tx.add(
-      new TransactionInstruction({
-        programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"),
-        keys: [{ pubkey: key, isSigner: true, isWritable: false }],
-        data: Buffer.from(data.memo),
-      }),
-    );
     const [sent] = await selected.features[
       "solana:signAndSendTransaction"
     ].signAndSendTransaction({
       account,
       chain: "solana:mainnet",
-      transaction: tx.serialize({
-        requireAllSignatures: false,
-        verifySignatures: false,
-      }),
+      transaction: unsignedMemo(expected, data),
     });
     return bs58.encode(sent.signature);
   },
