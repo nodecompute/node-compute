@@ -1,0 +1,1 @@
+Open https://nodecompute.online/#audit and paste the expected root 371878788f48e9c4627f3964c0cb2eb053f94500fc34bafa1deeff1b87d3c93f. Select original.json, leaf-65.json, leaf-66.json and plus-one-lamport.json. Verify receipts. The fourth is deliberately modified and should fail. Compare with report.json.
