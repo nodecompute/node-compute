@@ -1,3 +1,4 @@
+import {fly} from './fly-api.mjs';
 import { holders } from "./holders.mjs";
 import { checkReceipt } from "./receipt.mjs";
 import { replay, accept } from "./public/verifier.mjs";
@@ -234,6 +235,7 @@ function note(m) {
 }
 let busy = false;
 async function action(p) {
+  if(p.action==="fly")return fly(p,rpc);
   if (p.action === "holders") return holders(p,rpc);
   if (p.action === "profile") {
     let sigs = p.sigs;
@@ -507,7 +509,7 @@ http
         let body = "";
         for await (const part of req) {
           body += part;
-          need(body.length < 250000);
+          need(body.length < 350000);
         }
         const str = JSON.stringify(await action(JSON.parse(body)));
         res.setHeader("Content-Type", "application/json");

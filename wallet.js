@@ -41,6 +41,16 @@ window.sol = {
     reset();
     await w?.features["standard:disconnect"]?.disconnect();
   },
+  async signAccess(message,expected){
+    if(!account||account.address!==expected||!selected.features["solana:signMessage"])throw Error("Connect a wallet supporting message signatures.");
+    const [r]=await selected.features["solana:signMessage"].signMessage({account,message:new TextEncoder().encode(message)});
+    return bs58.encode(r.signature);
+  },
+  async submitPlan(transaction,expected){
+    if(!account||account.address!==expected||!selected.accounts.some(a=>a.address===expected))throw Error("Reconnect the original wallet.");
+    const [sent]=await selected.features["solana:signAndSendTransaction"].signAndSendTransaction({account,chain:"solana:mainnet",transaction});
+    return bs58.encode(sent.signature);
+  },
   async publish(data, expected) {
     if (
       !account ||

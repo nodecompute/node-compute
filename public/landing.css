@@ -1116,3 +1116,9 @@ main > div[id] {
     flex-shrink: 0;
   }
 }
+#flywheel .lab{border:1px solid #8884;margin-bottom:18px;overflow-wrap:anywhere}
+#flywheel .stats strong{display:block;margin-top:8px;font-size:16px}
+#flywheel button,#flywheel select{margin:6px 4px 6px 0;max-width:100%}
+#flywheel a{text-decoration:underline}
+#fwDownloads{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#flywheel h2{margin:0 16px 12px 0}

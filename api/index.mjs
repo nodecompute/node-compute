@@ -1,3 +1,4 @@
+import {fly} from '../fly-api.mjs';
 import { holders } from "../holders.mjs";
 import { checkReceipt } from "../receipt.mjs";
 import { replay, accept } from "../public/verifier.mjs";
@@ -520,7 +521,8 @@ export default async function handler(req,res){
  try{
  need(req.method==="POST"&&req.headers["content-type"]?.startsWith("application/json")&&(!req.headers.origin||req.headers.origin==="https://"+req.headers.host),"Invalid request")
  const p=req.body
- need(JSON.stringify(p).length<250000)
+ need(JSON.stringify(p).length<350000)
+ if(p.action==='fly')return res.json(await fly(p,rpc))
  const cookie=req.headers.cookie?.match(/(?:^|; *)__Host-n2=([a-f0-9]{64})(?:;|$)/)?.[1]
  if(p.action==="holders")return res.json(await workspace(p,{history:[],files:{}}))
  if(!cookie&&['slot','profile','scale'].includes(p.action))return res.json(await workspace(p,{history:[{}],files:{}}))

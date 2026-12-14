@@ -1,3 +1,4 @@
+import {flywheel} from './fly-ui.js';
 import {
   select,
   hierarchy,
@@ -160,7 +161,7 @@ function route() {
       "history",
       "compare",
       "planner",
-      "holders", "audit",
+      "holders", "audit", "flywheel",
       "trace",
       "scaleLab",
       "profile",
@@ -191,7 +192,7 @@ function route() {
       "bench",
       "compare",
       "planner",
-      "holders", "audit",
+      "holders", "audit", "flywheel",
       "trace",
       "scaleLab",
       "profile",
@@ -213,7 +214,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "holders", "audit",
+    "holders", "audit", "flywheel",
     "trace",
     "scaleLab",
     "profile",
@@ -224,7 +225,7 @@ function route() {
   $("title").textContent = {
     compare: "State comparison",
     planner: "Execution planner",
-    holders: "Holder lab", audit: "Proof verifier",
+    flywheel:"Compute flywheel", holders: "Holder lab", audit: "Proof verifier",
     trace: "Key history",
     profile: "Transaction profiler",
     network: "Verifier network",
@@ -244,7 +245,7 @@ function route() {
     compare: "Compare saved balances by key, even when their ranks change.",
     planner:
       "See which transfers can run together before creating a local fork.",
-    holders: "Plan compute tasks by token balance and verify individual balances.",
+    flywheel:"Solana mainnet · Merkle batches, NODE burns and seven-day compute locks.", holders: "Plan compute tasks by token balance and verify individual balances.",
     audit:
       "Check an exported Merkle proof against an independently selected root.",
     history: "Reconstruct an earlier state or inspect its root hash.",
@@ -256,7 +257,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "holders", "audit",
+    "holders", "audit", "flywheel",
     "trace",
     "scaleLab",
     "profile",
@@ -276,6 +277,7 @@ function route() {
   if (name === "compare") compareStates();
   if (name === "holders") holderLab();
   if (name === "planner") planner();
+  if(name==="flywheel")flywheel({api,connect,download});
   if (name === "audit") audit();
   if (name === "history") table("history", S.history);
   if (name === "bench")
