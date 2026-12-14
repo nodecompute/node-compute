@@ -1202,7 +1202,7 @@ function audit() {
   $("audit").innerHTML =
     "<div class=labgrid><section class=lab>" +
     pick("trust", "Use a saved root") +
-    '<label>Expected SHA-256 root<textarea rows=3 id=trusted></textarea></label><label>Proof file<input type=file id=proofFile accept=".json,application/json"></label><button class=primary id=checkFile>Verify file</button><p>Files stay in this browser. You can paste a trusted root instead of using a saved one.</p></section><section class=lab><h2>Verification path</h2><div role=status id=verdict></div></section></div>';
+    '<label>Expected SHA-256 root<textarea rows=3 id=trusted></textarea></label><label>Merkle receipts · up to 100 JSON files<input type=file multiple id=proofFile accept=".json,application/json"></label><button class=primary id=checkFile>Verify receipts</button><p>Files stay in this browser. You can paste a trusted root instead of using a saved one.</p></section><section class=lab><h2>Verification path</h2><div role=status id=verdict></div></section></div>';
   const output = $("verdict");
   let generation = 0;
   const reset = () => {
@@ -1218,67 +1218,103 @@ function audit() {
   $("trust").onchange();
   guarded("checkFile", async () => {
     const g = ++generation,
-      file = $("proofFile").files[0],
+      files = Array.from($("proofFile").files),
       root = $("trusted").value.trim().toLowerCase();
-    output.textContent = "Checking…";
-    try {
-      if (!file || file.size > 65536)
-        throw Error("Select a proof JSON up to 64 KB.");
-      const p = JSON.parse(await file.text()),
-        valid = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
-      const check = (c) => {
-        if (!c) throw Error("Invalid proof or mismatched root.");
-      };
-      check(
-        valid(root) &&
-          p.version === 1 &&
-          valid(p.hash) &&
-          p.root === root &&
-          Number.isSafeInteger(p.index) &&
-          p.index >= 1 &&
-          Array.isArray(p.siblings) &&
-          p.siblings.length === Math.floor(Math.log2(p.index)),
-      );
-      let h = p.hash,
-        i = p.index;
-      const leaf = "key" in p || "value" in p;
-      if (leaf) {
+    if (!files.length || files.length > 100) {
+      output.textContent = "Select 1–100 receipts.";
+      return;
+    }
+    if (!/^[a-f0-9]{64}$/.test(root)) {
+      output.textContent = "Enter a 64-character hexadecimal root.";
+      return;
+    }
+    const rows = [];
+    for (const file of files) {
+      if (generation !== g) return;
+      output.textContent = `Checking ${rows.length + 1} of ${files.length}…`;
+      try {
+        if (!file || file.size > 65536)
+          throw Error("Select a proof JSON up to 64 KB.");
+        const p = JSON.parse(await file.text()),
+          valid = (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
+        const check = (c) => {
+          if (!c) throw Error("Invalid proof or mismatched root.");
+        };
+        if (!p || typeof p !== "object") throw Error("Invalid receipt.");
+        if (valid(p.root) && p.root !== root) throw Error("Different snapshot root.");
         check(
-          typeof p.key === "string" &&
-            /^[a-zA-Z0-9_-]+$/.test(p.key) &&
-            ["string", "number"].includes(typeof p.value) &&
-            /^\d+$/.test(String(p.value)),
+          valid(root) &&
+            p.version === 1 &&
+            valid(p.hash) &&
+            p.root === root &&
+            Number.isSafeInteger(p.index) &&
+            p.index >= 1 &&
+            Array.isArray(p.siblings) &&
+            p.siblings.length === Math.floor(Math.log2(p.index)),
         );
-        check(
-          (await sha(
-            new TextEncoder().encode("BIFOLD/1|" + p.key + "|" + p.value),
-          )) === h,
-        );
+        let h = p.hash,
+          i = p.index;
+        const leaf = "key" in p || "value" in p;
+        if (leaf) {
+          check(
+            typeof p.key === "string" &&
+              /^[a-zA-Z0-9_-]+$/.test(p.key) &&
+              ["string", "number"].includes(typeof p.value) &&
+              /^\d+$/.test(String(p.value)),
+          );
+          check(
+            (await sha(
+              new TextEncoder().encode("BIFOLD/1|" + p.key + "|" + p.value),
+            )) === h,
+          );
+        }
+        const path = [h];
+        for (const s of p.siblings) {
+          check(valid(s.hash) && s.left === Boolean(i % 2));
+          h = await sha(
+            new Uint8Array([1, ...unhex(s.left ? s.hash + h : h + s.hash)]),
+          );
+          path.push(h);
+          i = Math.floor(i / 2);
+        }
+        check(i === 1 && h === root);
+        rows.push({file:file.name, verified:true, index:p.index, kind:leaf?"Leaf":"Subtree", path});
+      } catch (err) {
+        rows.push({file:file.name, verified:false, reason:err instanceof SyntaxError ? "Unreadable JSON." : err.message});
       }
-      const path = [h];
-      for (const s of p.siblings) {
-        check(valid(s.hash) && s.left === Boolean(i % 2));
-        h = await sha(
-          new Uint8Array([1, ...unhex(s.left ? s.hash + h : h + s.hash)]),
-        );
-        path.push(h);
-        i = Math.floor(i / 2);
+    }
+    if (generation !== g) return;
+    output.replaceChildren();
+    const add = (parent,tag,text) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      parent.append(el);
+      return el;
+    };
+    const passed = rows.filter(r=>r.verified);
+    const count = new Set(passed.map(r=>r.index)).size;
+    add(output,"h3",`${passed.length} of ${rows.length} verified`);
+    add(output,"p",`${count} distinct tree positions · ${rows.length-passed.length} failed`);
+    const save = add(output,"button","Download report");
+    save.onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({root,rows},null,2)],{type:"application/json"}));
+      a.download = "node2-audit-"+root.slice(0,10)+".json";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    for (const r of rows) {
+      const box = add(output,r.verified?"details":"div","");
+      box.style.cssText="padding:16px 0;border-bottom:1px solid #8884;overflow-wrap:anywhere";
+      if (!r.verified) {
+        add(box,"strong","Failed · "+r.file);
+        add(box,"p",r.reason);
+        continue;
       }
-      check(i === 1 && h === root);
-      if (g === generation)
-        output.innerHTML =
-          '<h3 style="color:var(--lime)">✓ ' +
-          (leaf ? "Leaf and path" : "Subtree hash and path") +
-          " verified</h3><p>" +
-          p.siblings.length +
-          " sibling hashes checked against the expected root.</p>" +
-          path
-            .map((v, i) => "<code class=hash>" + i + " · " + v + "</code>")
-            .join("");
-    } catch (e) {
-      if (g === generation)
-        output.textContent =
-          e instanceof SyntaxError ? "Unreadable JSON." : e.message;
+      box.open = rows.length===1;
+      add(box,"summary","Verified · "+r.file).style.cursor="pointer";
+      add(box,"p",r.kind+" "+r.index+" · "+(r.path.length-1)+" sibling hashes checked");
+      r.path.forEach((hash,i)=>add(box,"code",i+" · "+hash).className="hash");
     }
   });
 }
