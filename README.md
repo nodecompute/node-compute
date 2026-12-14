@@ -90,3 +90,11 @@ Keep the Ed25519 PEM private. Compare the worker public key over a separate trus
 ## Development
 
 See [contributing](CONTRIBUTING.md) for the test workflow and [security](SECURITY.md) for private reporting. Original code is MIT licensed. The native dependencies retain their upstream licenses and the font notices ship in [public](public/).
+
+## [Holder lab](https://nodecompute.online/#holders)
+
+Plan a batch of up to one million tasks across 1–64 selected wallets using Node² mint `CdVAzq6Q5Uuj1dkCnF8Zawpyyn6hAspSqhQ9zuQ2node`. The server reads standard associated token accounts at one finalized slot. Other token accounts are excluded. Addresses go to the server and RPC provider. A missing account counts as zero.
+
+The planner uses integer division and assigns leftover tasks by largest fractional remainder, breaking ties by sorted wallet address. With a zero total, all tasks remain unassigned. The JSON plan uses zero-based starts and counts. It does not schedule hardware, transfer assets or grant access.
+
+The proof binds mint, slot, wallet and raw balance to the selected set's root. The tree pads to a power of two with SHA-256 of `NODE2/PAD`. Verify against an independently trusted root. A proof alone cannot certify RPC accuracy, control of a wallet, or execution of a task.

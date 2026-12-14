@@ -1,3 +1,4 @@
+import { holders } from "../holders.mjs";
 import { checkReceipt } from "../receipt.mjs";
 import { replay, accept } from "../public/verifier.mjs";
 import http from "node:http";
@@ -493,6 +494,7 @@ async function action(p) {
   throw Error("Unknown action");
 }
 
+if(p.action==="holders")return holders(p,rpc);
 if(!history.length)await bench(1024,4)
 // Initialize only untouched workspaces. Never import a developer's saved addresses.
 if (p.action === "view" && !p.id && history.length === 1 && history[0].kind === "bench") {
@@ -520,6 +522,7 @@ export default async function handler(req,res){
  const p=req.body
  need(JSON.stringify(p).length<250000)
  const cookie=req.headers.cookie?.match(/(?:^|; *)__Host-n2=([a-f0-9]{64})(?:;|$)/)?.[1]
+ if(p.action==="holders")return res.json(await workspace(p,{history:[],files:{}}))
  if(!cookie&&['slot','profile','scale'].includes(p.action))return res.json(await workspace(p,{history:[{}],files:{}}))
  const sid=cookie||randomBytes(32).toString('hex')
  const prefix='states/'+createHash('sha256').update(sid).digest('hex')+'/'

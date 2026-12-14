@@ -1,3 +1,4 @@
+import { holders } from "./holders.mjs";
 import { checkReceipt } from "./receipt.mjs";
 import { replay, accept } from "./public/verifier.mjs";
 import http from "node:http";
@@ -233,6 +234,7 @@ function note(m) {
 }
 let busy = false;
 async function action(p) {
+  if (p.action === "holders") return holders(p,rpc);
   if (p.action === "profile") {
     let sigs = p.sigs;
     if (!sigs?.length)

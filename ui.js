@@ -160,7 +160,7 @@ function route() {
       "history",
       "compare",
       "planner",
-      "audit",
+      "holders", "audit",
       "trace",
       "scaleLab",
       "profile",
@@ -191,7 +191,7 @@ function route() {
       "bench",
       "compare",
       "planner",
-      "audit",
+      "holders", "audit",
       "trace",
       "scaleLab",
       "profile",
@@ -213,7 +213,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "audit",
+    "holders", "audit",
     "trace",
     "scaleLab",
     "profile",
@@ -224,7 +224,7 @@ function route() {
   $("title").textContent = {
     compare: "State comparison",
     planner: "Execution planner",
-    audit: "Proof verifier",
+    holders: "Holder lab", audit: "Proof verifier",
     trace: "Key history",
     profile: "Transaction profiler",
     network: "Verifier network",
@@ -244,6 +244,7 @@ function route() {
     compare: "Compare saved balances by key, even when their ranks change.",
     planner:
       "See which transfers can run together before creating a local fork.",
+    holders: "Plan compute tasks by token balance and verify individual balances.",
     audit:
       "Check an exported Merkle proof against an independently selected root.",
     history: "Reconstruct an earlier state or inspect its root hash.",
@@ -255,7 +256,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "audit",
+    "holders", "audit",
     "trace",
     "scaleLab",
     "profile",
@@ -273,6 +274,7 @@ function route() {
   if (name === "trace") traceKey();
   if (name === "scaleLab") scalingLab();
   if (name === "compare") compareStates();
+  if (name === "holders") holderLab();
   if (name === "planner") planner();
   if (name === "audit") audit();
   if (name === "history") table("history", S.history);
@@ -1839,4 +1841,57 @@ function batchLab(name) {
   }
   select.onchange = refresh;
   refresh();
+}
+
+function holderLab() {
+  const mint = "CdVAzq6Q5Uuj1dkCnF8Zawpyyn6hAspSqhQ9zuQ2node";
+  $("holders").innerHTML = `<div class="labgrid"><section class="lab">
+  <h2>Balance-weighted batch</h2>
+  <p>Divide tasks among up to 64 wallets in proportion to their Node² balances. Each wallet receives a range of task IDs.</p>
+  <a class="hash" style="display:block;overflow-wrap:anywhere" href="https://explorer.solana.com/address/${mint}" target="_blank" rel="noopener">${mint}</a>
+  <label>Solana wallets<textarea rows="5" id="owners" placeholder="One public wallet address per line"></textarea></label>
+  <button id="myOwner">Add connected wallet</button>
+  <label>Tasks<input type="number" value="1024" min="1" max="1000000" id="jobs"></label>
+  <button class="primary" id="distribute">Calculate allocation</button>
+  <p>Reads standard associated token accounts at one finalized slot. Other token accounts are excluded. This planner does not run jobs or distribute rewards.</p></section>
+  <section class="lab"><h2>Allocation plan</h2><div id="distribution" aria-live="polite"></div></section></div>`;
+  const out=$("distribution"), owners=$("owners"), jobs=$("jobs");
+  let generation=0;
+  function reset(){
+    generation++;
+    out.textContent="Enter public addresses to check balances. No signature required.";
+  }
+  reset();
+  owners.oninput=jobs.oninput=reset;
+  $("myOwner").onclick=()=>{
+    const address=window.sol?.account();
+    if(!address) return $("wallet").click();
+    owners.value=[...new Set([...owners.value.split(/[\s,]+/).filter(Boolean),address])].join("\n");
+    reset();
+  };
+  guarded("distribute",async()=>{
+    const id=++generation;
+    out.textContent="Reading finalized balances…";
+    try {
+      const plan=await api("holders",{wallets:owners.value.split(/[\s,]+/).filter(Boolean),tasks:Number(jobs.value)});
+      if(id!==generation||!out.isConnected)return;
+      out.innerHTML=`<h3>${fmt(plan.assigned)} of ${fmt(plan.tasks)} tasks assigned</h3>
+        <p>Finalized slot ${plan.slot} · ${plan.rows.length} wallets</p>
+        <button id="exportPlan">Export JSON</button><p>Balance root</p><code class="hash">${plan.root}</code>
+        <button id="copyBalanceRoot">Copy root</button>
+        <p>Use this root in <a href="#audit">Verify proof</a> to check a balance. Task ranges are computed separately.</p>`;
+      $("exportPlan").onclick=()=>download(plan,"allocation-"+plan.slot);
+      $("copyBalanceRoot").onclick=async e=>{await navigator.clipboard.writeText(plan.root);e.target.textContent="Copied";};
+      for(const row of plan.rows){
+        const card=document.createElement("div");
+        card.style="padding:16px 0;border-top:1px solid #ddd;overflow-wrap:anywhere";
+        const amount=BigInt(row.amount);
+        card.innerHTML=`<code class="hash">${row.wallet}</code><p>${(amount/1000000n).toLocaleString()}.${String(amount%1000000n).padStart(6,"0")} Node²</p>
+          <strong>${row.count?"Tasks "+row.start+"–"+(row.start+row.count-1):"No assigned tasks"}</strong>
+          <div><button>Download proof</button></div>`;
+        card.querySelector("button").onclick=()=>download(row.proof,"balance-"+row.wallet);
+        out.append(card);
+      }
+    } catch(e){if(generation===id)out.textContent=e.message;}
+  });
 }

@@ -12,6 +12,8 @@
     "@fontsource/hedvig-letters-serif": "^5.3.2",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@solana/addresses": "8.6.0",
+    "@solana/instructions": "8.6.0",
     "@solana/transaction-messages": "8.6.0",
     "@solana/transactions": "8.6.0",
     "@vercel/blob": "2.9.0",
@@ -20,8 +22,7 @@
     "buffer": "^6.0.3",
     "d3": "^7.9.2",
     "esbuild": "^0.28.2",
-    "lucide": "^1.91.0",
-    "@solana/instructions": "8.6.0"
+    "lucide": "^1.91.0"
   },
   "devDependencies": {
     "playwright": "^1.66.0"
