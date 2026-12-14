@@ -1,0 +1,38 @@
+{
+  "root": "eb4c9f9b3de06a029b7eca0c2dec68b9072d958896dc776560eaf6d8f4a9bf8c",
+  "rows": [
+    {
+      "file": "proof-1.json",
+      "verified": true,
+      "index": 4,
+      "kind": "Leaf",
+      "path": [
+        "1ab8fc316fb57b062eb0abea6ff2d25e70e0aa7501fc631132f03fbc33523f24",
+        "d9effc9313eb75939c5a80478045cec422087d90ab271d270cfa39df03b91293",
+        "eb4c9f9b3de06a029b7eca0c2dec68b9072d958896dc776560eaf6d8f4a9bf8c"
+      ]
+    },
+    {
+      "file": "proof-2.json",
+      "verified": true,
+      "index": 5,
+      "kind": "Leaf",
+      "path": [
+        "1d5c18a24954280898694bf132a88d1f3761e0fe4dbc73fa3e5f63775327e2aa",
+        "d9effc9313eb75939c5a80478045cec422087d90ab271d270cfa39df03b91293",
+        "eb4c9f9b3de06a029b7eca0c2dec68b9072d958896dc776560eaf6d8f4a9bf8c"
+      ]
+    },
+    {
+      "file": "proof-3.json",
+      "verified": true,
+      "index": 6,
+      "kind": "Leaf",
+      "path": [
+        "8aedc2779150c20a4df56ae5b30993f574c113df58005eb66a0d4cad9dcafe62",
+        "3418c99b9abf80481d3b2042a8b8883450f559944359c0cffbba2e61540e09da",
+        "eb4c9f9b3de06a029b7eca0c2dec68b9072d958896dc776560eaf6d8f4a9bf8c"
+      ]
+    }
+  ]
+}
