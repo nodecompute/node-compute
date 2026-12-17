@@ -12,3 +12,4 @@ public/wallet.js
 *.jsonl
 .DS_Store
 .native/
+public/multi-worker.js

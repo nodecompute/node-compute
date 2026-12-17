@@ -1122,3 +1122,13 @@ main > div[id] {
 #flywheel a{text-decoration:underline}
 #fwDownloads{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #flywheel h2{margin:0 16px 12px 0}
+#multi fieldset{margin:0;border:0;padding:0;min-width:0}
+#multi [hidden]{display:none!important}
+#multi #mpStatus{font:14px/1.5 Plex,monospace;overflow-wrap:anywhere;padding:18px 0;border-bottom:1px solid var(--line)}
+#multi .mpBar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+#multi .mpTrack{background:#e0e3e4;height:12px;border-radius:2px;overflow:hidden}
+#multi .mpTrack div{height:100%;background:#24282b}
+#multi .table{overflow:auto;margin-top:26px}
+#multi .hash{overflow-wrap:anywhere;white-space:normal}
+#multi .labgrid{grid-template-columns:minmax(260px,33%) minmax(0,1fr)}
+@media(max-width:900px){#multi .labgrid{grid-template-columns:minmax(0,1fr)}}

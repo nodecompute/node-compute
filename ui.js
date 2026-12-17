@@ -1,3 +1,4 @@
+import {multiproofLab} from "./multi-ui.js";
 import {flywheel} from './fly-ui.js';
 import {
   select,
@@ -10,6 +11,7 @@ import {
 } from "d3";
 import {
   createElement,
+  Combine,
   Network,
   Layers,
   ChartNoAxesCombined,
@@ -38,6 +40,7 @@ import {
   SquareStack,
 } from "lucide";
 const icons = {
+  multi: Combine,
   tree: Network,
   layers: Layers,
   chart: ChartNoAxesCombined,
@@ -161,7 +164,7 @@ function route() {
       "history",
       "compare",
       "planner",
-      "holders", "audit", "flywheel",
+      "holders", "multi", "audit", "flywheel",
       "trace",
       "scaleLab",
       "profile",
@@ -192,7 +195,7 @@ function route() {
       "bench",
       "compare",
       "planner",
-      "holders", "audit", "flywheel",
+      "holders", "multi", "audit", "flywheel",
       "trace",
       "scaleLab",
       "profile",
@@ -214,7 +217,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "holders", "audit", "flywheel",
+    "holders", "multi", "audit", "flywheel",
     "trace",
     "scaleLab",
     "profile",
@@ -225,7 +228,7 @@ function route() {
   $("title").textContent = {
     compare: "State comparison",
     planner: "Execution planner",
-    flywheel:"Compute flywheel", holders: "Holder lab", audit: "Proof verifier",
+    flywheel:"Compute flywheel", holders: "Holder lab", audit: "Proof verifier", multi:"Parallel Merkle aggregation",
     trace: "Key history",
     profile: "Transaction profiler",
     network: "Verifier network",
@@ -246,6 +249,7 @@ function route() {
     planner:
       "See which transfers can run together before creating a local fork.",
     flywheel:"Solana mainnet · Merkle batches, NODE burns and seven-day compute locks.", holders: "Plan compute tasks by token balance and verify individual balances.",
+    multi:"Combine leaf proofs, verify one root and compare the cost of both paths.",
     audit:
       "Check an exported Merkle proof against an independently selected root.",
     history: "Reconstruct an earlier state or inspect its root hash.",
@@ -257,7 +261,7 @@ function route() {
     "bench",
     "compare",
     "planner",
-    "holders", "audit", "flywheel",
+    "holders", "multi", "audit", "flywheel",
     "trace",
     "scaleLab",
     "profile",
@@ -279,6 +283,7 @@ function route() {
   if (name === "planner") planner();
   if(name==="flywheel")flywheel({api,connect,download});
   if (name === "audit") audit();
+  if (name === "multi") multiproofLab({container:$("multi"),history:S.history,api,pick,download});
   if (name === "history") table("history", S.history);
   if (name === "bench")
     table(

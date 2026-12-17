@@ -3,7 +3,7 @@
   "scripts": {
     "start": "node server.mjs",
     "build": "sh build.sh && esbuild wallet.js --bundle --platform=browser --minify --outfile=public/wallet.js && npm run ui",
-    "ui": "esbuild ui.js --bundle --format=esm --minify --outfile=public/workspace.js",
+    "ui": "esbuild ui.js --bundle --format=esm --minify --outfile=public/workspace.js && esbuild multi-worker.mjs --bundle --minify --outfile=public/multi-worker.js",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
